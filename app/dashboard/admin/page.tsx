@@ -9,7 +9,7 @@ import {
   DollarSign, AlertCircle, CheckCircle, Clock, XCircle, BarChart2,
   Store, Banknote, UserCheck, UserX, ShieldCheck, Star, Trash2,
   MessageSquare, ToggleLeft, ToggleRight, Search, Crown, Eye,
-  ChevronDown, Filter,
+  ChevronDown, Filter, X,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
