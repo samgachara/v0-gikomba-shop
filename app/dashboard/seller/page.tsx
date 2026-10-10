@@ -185,7 +185,7 @@ export default function SellerDashboardPage() {
   const router = useRouter()
 
   const [tab,         setTab]         = useState<'overview' | 'products' | 'orders' | 'earnings' | 'profile'>('overview')
-  const [profile,     setProfile]     = useState<{ first_name: string | null } | null>(null)
+  const [profile,     setProfile]     = useState<any>(null)
   const [stats,       setStats]       = useState<Stats | null>(null)
   const [products,    setProducts]    = useState<Product[]>([])
   const [orders,      setOrders]      = useState<SellerOrder[]>([])

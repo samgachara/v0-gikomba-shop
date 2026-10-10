@@ -47,6 +47,7 @@ export async function GET(request: NextRequest) {
         products (
           id,
           title,
+          name,
           price,
           image_url,
           images,
@@ -65,7 +66,12 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    return NextResponse.json({ items: data ?? [] })
+    // UI reads item.product (with .name); the join returns it as `products` (with .title)
+    const items = (data ?? []).map((i: any) => {
+      const p = Array.isArray(i.products) ? i.products[0] : i.products
+      return { ...i, product: p ? { ...p, name: p.name ?? p.title } : undefined }
+    })
+    return NextResponse.json({ items })
   } catch (err) {
     console.error("[cart/GET] Unexpected error:", err)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })
@@ -147,7 +153,10 @@ export async function DELETE(request: NextRequest) {
     }
 
     const { searchParams } = new URL(request.url)
-    const itemId = searchParams.get("id")
+    let itemId = searchParams.get("id")
+    if (!itemId) {
+      try { itemId = (await request.json())?.id ?? null } catch { /* no body */ }
+    }
 
     if (!itemId) {
       return NextResponse.json({ error: "Item id is required" }, { status: 400 })
@@ -167,6 +176,52 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ success: true })
   } catch (err) {
     console.error("[cart/DELETE] Unexpected error:", err)
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  try {
+    const supabase = await getSupabaseServerClient()
+
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
+
+    if (authError || !user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    const { id, quantity } = await request.json()
+    const qty = Number(quantity)
+
+    if (!id || !Number.isInteger(qty)) {
+      return NextResponse.json({ error: "id and integer quantity are required" }, { status: 400 })
+    }
+
+    if (qty < 1) {
+      const { error } = await supabase.from("cart_items").delete().eq("id", id).eq("user_id", user.id)
+      if (error) return NextResponse.json({ error: "Failed to remove item" }, { status: 500 })
+      return NextResponse.json({ success: true, removed: true })
+    }
+
+    const { data, error } = await supabase
+      .from("cart_items")
+      .update({ quantity: qty, updated_at: new Date().toISOString() })
+      .eq("id", id)
+      .eq("user_id", user.id) // only own items
+      .select()
+      .single()
+
+    if (error) {
+      console.error("[cart/PUT] Error:", error.message)
+      return NextResponse.json({ error: "Failed to update cart" }, { status: 500 })
+    }
+
+    return NextResponse.json({ item: data })
+  } catch (err) {
+    console.error("[cart/PUT] Unexpected error:", err)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }

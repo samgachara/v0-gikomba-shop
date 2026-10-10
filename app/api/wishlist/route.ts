@@ -123,7 +123,10 @@ export async function DELETE(request: NextRequest) {
     }
 
     const { searchParams } = new URL(request.url)
-    const productId = searchParams.get("product_id")
+    let productId = searchParams.get("product_id")
+    if (!productId) {
+      try { productId = (await request.json())?.product_id ?? null } catch { /* no body */ }
+    }
 
     if (!productId) {
       return NextResponse.json({ error: "product_id is required" }, { status: 400 })

@@ -58,7 +58,7 @@ export default function CartPage() {
   }
 
   // Not logged in — show guest cart view (cart is empty since items are server-side)
-  if (!user) {
+  if (!user && cart.length === 0) {
     return (
       <>
         <Header />
