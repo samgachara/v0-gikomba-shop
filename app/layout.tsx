@@ -50,7 +50,7 @@ const siteSchema = {
       url: SITE_URL,
       logo: `${SITE_URL}/apple-icon.png`,
       contactPoint: [{ '@type': 'ContactPoint', telephone: '+254736906440', contactType: 'customer support', areaServed: 'KE', availableLanguage: ['en'] }],
-      sameAs: ['https://www.facebook.com/gikombashop', 'https://www.instagram.com/gikombashop', 'https://twitter.com/gikombashop'],
+      sameAs: ['https://www.facebook.com/gikombashop', 'https://www.instagram.com/gikomba.shop', 'https://www.tiktok.com/@online.gikomba'],
     },
     {
       '@type': 'WebSite',

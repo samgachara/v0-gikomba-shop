@@ -5,6 +5,10 @@ export const revalidate = 0
 export const metadata = {
   title: 'gikomba.shop — Kenya\'s Trusted Online Marketplace',
   description: 'Buy and sell quality products online in Kenya. M-Pesa payments, verified sellers, 7-day returns and delivery to all 47 counties. Shop fashion, electronics, home goods and more.',
+  openGraph: {
+    title: 'gikomba.shop — Kenya\'s Trusted Online Marketplace',
+    url: 'https://gikomba.shop',
+  },
 }
 
 import { Hero } from "@/components/hero"

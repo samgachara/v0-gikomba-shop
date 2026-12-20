@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { SITE_URL } from '@/lib/site'
 
-export function generateShopMetadata(filter?: string, category?: string): Metadata {
+function buildShopMetadata(filter?: string, category?: string): Metadata {
   if (filter === 'new')
     return {
       title: 'New Arrivals — gikomba.shop',
@@ -44,5 +44,22 @@ export function generateShopMetadata(filter?: string, category?: string): Metada
     description: 'Buy second-hand and new fashion, electronics, home goods and more from verified Kenyan sellers. M-Pesa payments, 7-day returns, delivery to all 47 counties.',
     keywords: 'online shopping Kenya, mitumba online, second hand Kenya, buy clothes online Kenya, M-Pesa shopping',
     alternates: { canonical: `${SITE_URL}/shop` },
+  }
+}
+
+export function generateShopMetadata(filter?: string, category?: string): Metadata {
+  const base = buildShopMetadata(filter, category)
+  const url = typeof base.alternates?.canonical === 'string' ? base.alternates.canonical : `${SITE_URL}/shop`
+  return {
+    ...base,
+    openGraph: {
+      title: typeof base.title === 'string' ? base.title : 'Shop — gikomba.shop',
+      description: base.description ?? undefined,
+      url,
+      siteName: 'Gikomba Shop',
+      locale: 'en_KE',
+      type: 'website',
+      images: [{ url: '/og-image.png', width: 1200, height: 630, alt: "Gikomba Shop - Kenya's trusted online marketplace" }],
+    },
   }
 }
